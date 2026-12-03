@@ -10,6 +10,7 @@ import { AuthService } from '../../core/services/auth.service';
 })
 export class Shell {
   protected readonly auth = inject(AuthService);
+  protected readonly year = new Date().getFullYear();
 
   logout(): void {
     this.auth.logout();

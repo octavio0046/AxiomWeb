@@ -15,6 +15,7 @@ export class Login {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
 
+  protected readonly year = new Date().getFullYear();
   protected readonly error = signal('');
   protected readonly loading = signal(false);
   protected readonly showPassword = signal(false);

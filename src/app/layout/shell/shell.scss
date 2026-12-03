@@ -1,5 +1,6 @@
 :host {
-  display: block;
+  display: flex;
+  flex-direction: column;
   min-height: 100vh;
 }
 
@@ -58,6 +59,30 @@
 }
 
 .ax-main {
+  flex: 1;
   padding-top: 1.75rem;
   padding-bottom: 2.5rem;
+}
+
+.ax-footer {
+  margin-top: auto;
+  padding: 0.9rem 1.25rem 1.1rem;
+  text-align: center;
+  color: var(--ax-muted);
+  font-size: 0.82rem;
+  border-top: 1px solid var(--ax-border);
+  background: rgba(255, 255, 255, 0.55);
+}
+
+.ax-footer p {
+  margin: 0;
+}
+
+.ax-footer a {
+  color: var(--ax-brand);
+  text-decoration: none;
+}
+
+.ax-footer a:hover {
+  text-decoration: underline;
 }

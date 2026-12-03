@@ -4,6 +4,7 @@
 /* Oculta chrome de la app al imprimir recibos */
 @media print {
   .ax-shell,
+  .ax-footer,
   .navbar,
   .no-print {
     display: none !important;
