@@ -1,8 +1,10 @@
-import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, HostListener, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { CurrencyPipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Subject, debounceTime, distinctUntilChanged, takeUntil } from 'rxjs';
+import { toDataURL } from 'qrcode';
+import { environment } from '../../../environments/environment';
 import { CategoriesService } from '../../core/services/categories.service';
 import { ProductsService } from '../../core/services/products.service';
 import { AuthService } from '../../core/services/auth.service';
@@ -18,6 +20,41 @@ import { hideBootstrapModal, showBootstrapModal } from '../../core/utils/bootstr
   selector: 'app-products',
   imports: [ReactiveFormsModule, CurrencyPipe],
   templateUrl: './products.html',
+  styles: [
+    `
+      .ax-photo-thumb {
+        padding: 0;
+        border: 0;
+        background: transparent;
+        line-height: 0;
+        cursor: zoom-in;
+      }
+      .ax-photo-view {
+        position: fixed;
+        inset: 0;
+        z-index: 2000;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 0.75rem;
+        padding: 1.5rem 1rem 2rem;
+        background: rgba(12, 18, 24, 0.86);
+      }
+      .ax-photo-view img {
+        max-width: min(960px, 94vw);
+        max-height: 80vh;
+        object-fit: contain;
+        border-radius: 0.5rem;
+        background: #fff;
+      }
+      .ax-photo-view .btn-close {
+        position: absolute;
+        top: 1rem;
+        right: 1rem;
+      }
+    `,
+  ],
 })
 export class Products implements OnInit, OnDestroy {
   private readonly productsService = inject(ProductsService);
@@ -34,6 +71,16 @@ export class Products implements OnInit, OnDestroy {
   protected readonly error = signal('');
   protected readonly success = signal('');
   protected readonly editingProduct = signal<Product | null>(null);
+  protected readonly createPreview = signal<string | null>(null);
+  protected readonly editPreview = signal<string | null>(null);
+  protected readonly createImageError = signal('');
+  protected readonly editImageError = signal('');
+  protected readonly removeImage = signal(false);
+  protected readonly labelProduct = signal<Product | null>(null);
+  protected readonly labelQr = signal<string | null>(null);
+  protected readonly photoView = signal<{ src: string; name: string } | null>(null);
+  private createImage: File | null = null;
+  private editImage: File | null = null;
 
   protected readonly page = signal(1);
   protected readonly pageSize = signal(10);
@@ -116,6 +163,8 @@ export class Products implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.revokePreview(this.createPreview());
+    this.revokePreview(this.editPreview());
     this.destroy$.next();
     this.destroy$.complete();
   }
@@ -189,20 +238,24 @@ export class Products implements OnInit, OnDestroy {
 
     const value = this.createForm.getRawValue();
     this.productsService
-      .create({
-        sku: value.sku,
-        name: value.name,
-        category_id: Number(value.category_id),
-        product_type: value.product_type,
-        price: Number(value.price),
-        cost: Number(value.cost),
-      })
+      .create(
+        {
+          sku: value.sku,
+          name: value.name,
+          category_id: Number(value.category_id),
+          product_type: value.product_type,
+          price: Number(value.price),
+          cost: Number(value.cost),
+        },
+        this.createImage
+      )
       .subscribe({
         next: () => {
           this.saving.set(false);
           this.success.set(
             'Producto creado con stock 0. Registra una compra para ingresar existencias.'
           );
+          this.resetCreateImage();
           this.createForm.reset({
             sku: '',
             name: '',
@@ -223,6 +276,7 @@ export class Products implements OnInit, OnDestroy {
 
   openCreate(): void {
     if (!this.canManageProducts()) return;
+    this.resetCreateImage();
     this.createForm.reset({
       sku: '',
       name: '',
@@ -237,6 +291,7 @@ export class Products implements OnInit, OnDestroy {
   openEdit(product: Product): void {
     if (!this.canManageProducts()) return;
 
+    this.resetEditImage();
     this.editingProduct.set(product);
     this.editForm.reset({
       sku: product.sku,
@@ -263,19 +318,25 @@ export class Products implements OnInit, OnDestroy {
 
     const value = this.editForm.getRawValue();
     this.productsService
-      .update(product.id, {
-        sku: value.sku,
-        name: value.name,
-        category_id: Number(value.category_id),
-        product_type: value.product_type,
-        price: Number(value.price),
-        cost: Number(value.cost),
-        is_active: value.is_active ? 1 : 0,
-      })
+      .update(
+        product.id,
+        {
+          sku: value.sku,
+          name: value.name,
+          category_id: Number(value.category_id),
+          product_type: value.product_type,
+          price: Number(value.price),
+          cost: Number(value.cost),
+          is_active: value.is_active ? 1 : 0,
+          remove_image: this.removeImage() && !this.editImage,
+        },
+        this.editImage
+      )
       .subscribe({
         next: () => {
           this.saving.set(false);
           this.success.set('Producto actualizado correctamente');
+          this.resetEditImage();
           this.hideModal('productEditModal');
           this.editingProduct.set(null);
           this.load();
@@ -289,6 +350,203 @@ export class Products implements OnInit, OnDestroy {
 
   typeLabel(type: ProductType): string {
     return this.productTypes.find((t) => t.value === type)?.label || type;
+  }
+
+  openPhoto(src: string, name: string): void {
+    this.photoView.set({ src, name });
+  }
+
+  closePhoto(): void {
+    this.photoView.set(null);
+  }
+
+  @HostListener('document:keydown.escape')
+  onPhotoEscape(): void {
+    if (this.photoView()) this.closePhoto();
+  }
+
+  imageSrc(product: Product | null): string | null {
+    if (!product?.image_path) return null;
+    const origin = environment.apiUrl.replace(/\/api\/?$/, '');
+    const version = product.updated_at ? `?v=${encodeURIComponent(product.updated_at)}` : '';
+    return `${origin}/${product.image_path}${version}`;
+  }
+
+  onCreateImage(files: FileList | null): void {
+    const file = this.pickImage(files, this.createImageError);
+    if (!file) {
+      if (files?.length) this.clearFileInput('productImage');
+      else {
+        this.createImage = null;
+        this.revokePreview(this.createPreview());
+        this.createPreview.set(null);
+      }
+      return;
+    }
+    this.createImage = file;
+    this.revokePreview(this.createPreview());
+    this.createPreview.set(URL.createObjectURL(file));
+  }
+
+  onEditImage(files: FileList | null): void {
+    const file = this.pickImage(files, this.editImageError);
+    if (!file) {
+      if (files?.length) this.clearFileInput('editProductImage');
+      else {
+        this.editImage = null;
+        this.revokePreview(this.editPreview());
+        this.editPreview.set(null);
+      }
+      return;
+    }
+    this.editImage = file;
+    this.removeImage.set(false);
+    this.revokePreview(this.editPreview());
+    this.editPreview.set(URL.createObjectURL(file));
+  }
+
+  onRemoveImageChange(checked: boolean): void {
+    this.removeImage.set(checked);
+    if (checked) {
+      this.editImage = null;
+      this.revokePreview(this.editPreview());
+      this.editPreview.set(null);
+      this.clearFileInput('editProductImage');
+    }
+  }
+
+  async printLabel(product: Product): Promise<void> {
+    try {
+      const dataUrl = await toDataURL(product.sku, {
+        errorCorrectionLevel: 'M',
+        margin: 1,
+        width: 280,
+      });
+      this.labelProduct.set(product);
+      this.labelQr.set(dataUrl);
+      this.error.set('');
+      this.showModal('productLabelModal');
+    } catch {
+      this.error.set('No se pudo generar el QR');
+    }
+  }
+
+  printOpenLabel(): void {
+    const product = this.labelProduct();
+    const dataUrl = this.labelQr();
+    if (!product || !dataUrl) return;
+
+    const frame = document.createElement('iframe');
+    frame.setAttribute('aria-hidden', 'true');
+    frame.style.position = 'fixed';
+    frame.style.width = '0';
+    frame.style.height = '0';
+    frame.style.border = '0';
+    document.body.appendChild(frame);
+
+    const doc = frame.contentDocument;
+    const win = frame.contentWindow;
+    if (!doc || !win) {
+      frame.remove();
+      this.error.set('No se pudo preparar la impresión');
+      return;
+    }
+
+    const name = this.escapeHtml(product.name);
+    const sku = this.escapeHtml(product.sku);
+    doc.open();
+    doc.write(`<!DOCTYPE html>
+      <html lang="es">
+        <head>
+          <meta charset="utf-8" />
+          <title>Etiqueta ${sku}</title>
+          <style>
+            body { font-family: sans-serif; text-align: center; margin: 24px; color: #14202b; }
+            img { width: 240px; height: 240px; }
+            h1 { font-size: 18px; margin: 12px 0 4px; }
+            p { margin: 0; letter-spacing: 0.04em; font-size: 14px; }
+          </style>
+        </head>
+        <body>
+          <img src="${dataUrl}" alt="QR ${sku}" />
+          <h1>${name}</h1>
+          <p>${sku}</p>
+        </body>
+      </html>`);
+    doc.close();
+    win.focus();
+    win.print();
+    window.setTimeout(() => frame.remove(), 1000);
+  }
+
+  printEditingLabel(): void {
+    const product = this.editingProduct();
+    if (!product) return;
+    const sku = this.editForm.getRawValue().sku.trim();
+    if (sku !== product.sku) {
+      this.editImageError.set('Guarda el cambio de SKU antes de imprimir la etiqueta.');
+      return;
+    }
+    this.editImageError.set('');
+    void this.printLabel({ ...product, name: this.editForm.getRawValue().name });
+  }
+
+  private pickImage(
+    files: FileList | null,
+    error: { set: (value: string) => void }
+  ): File | null {
+    const file = files?.item(0) ?? null;
+    if (!file) {
+      error.set('');
+      return null;
+    }
+    const name = file.name.toLowerCase();
+    const typeOk =
+      file.type === 'image/jpeg' ||
+      file.type === 'image/png' ||
+      file.type === 'image/webp' ||
+      file.type === '';
+    const extOk = /\.(jpe?g|png|webp)$/.test(name);
+    if (!typeOk || !extOk || file.size <= 0 || file.size > 5 * 1024 * 1024) {
+      error.set('Usa una foto JPG, PNG o WebP de hasta 5 MB.');
+      return null;
+    }
+    error.set('');
+    return file;
+  }
+
+  private resetCreateImage(): void {
+    this.createImage = null;
+    this.createImageError.set('');
+    this.revokePreview(this.createPreview());
+    this.createPreview.set(null);
+    this.clearFileInput('productImage');
+  }
+
+  private resetEditImage(): void {
+    this.editImage = null;
+    this.editImageError.set('');
+    this.removeImage.set(false);
+    this.revokePreview(this.editPreview());
+    this.editPreview.set(null);
+    this.clearFileInput('editProductImage');
+  }
+
+  private revokePreview(current: string | null): void {
+    if (current?.startsWith('blob:')) URL.revokeObjectURL(current);
+  }
+
+  private clearFileInput(id: string): void {
+    const input = document.getElementById(id);
+    if (input instanceof HTMLInputElement) input.value = '';
+  }
+
+  private escapeHtml(value: string): string {
+    return value
+      .replaceAll('&', '&amp;')
+      .replaceAll('<', '&lt;')
+      .replaceAll('>', '&gt;')
+      .replaceAll('"', '&quot;');
   }
 
   private showModal(id: string): void {

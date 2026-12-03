@@ -46,11 +46,36 @@ export class ProductsService {
     return this.http.get<ApiPagedResponse<Product>>(this.baseUrl, { params: httpParams });
   }
 
-  create(payload: ProductCreate): Observable<{ ok: boolean; id: number }> {
-    return this.http.post<{ ok: boolean; id: number }>(this.baseUrl, payload);
+  create(payload: ProductCreate, image?: File | null): Observable<{ ok: boolean; id: number }> {
+    return this.http.post<{ ok: boolean; id: number }>(this.baseUrl, this.toFormData(payload, image));
   }
 
-  update(id: number, payload: ProductUpdate): Observable<{ ok: boolean; message?: string }> {
-    return this.http.put<{ ok: boolean; message?: string }>(`${this.baseUrl}/${id}`, payload);
+  update(
+    id: number,
+    payload: ProductUpdate,
+    image?: File | null
+  ): Observable<{ ok: boolean; message?: string }> {
+    return this.http.put<{ ok: boolean; message?: string }>(
+      `${this.baseUrl}/${id}`,
+      this.toFormData(payload, image)
+    );
+  }
+
+  private toFormData(payload: ProductCreate | ProductUpdate, image?: File | null): FormData {
+    const form = new FormData();
+    const record = payload as Record<string, string | number | boolean | null | undefined>;
+    for (const key of ['category_id', 'sku', 'name', 'description', 'product_type', 'price', 'cost', 'is_active']) {
+      const value = record[key];
+      if (value !== undefined && value !== null) {
+        form.append(key, String(value));
+      }
+    }
+    if (record['remove_image']) {
+      form.append('remove_image', '1');
+    }
+    if (image) {
+      form.append('image', image);
+    }
+    return form;
   }
 }

@@ -117,6 +117,8 @@ export interface Product {
   cost: number;
   stock: number;
   is_active?: number;
+  image_path?: string | null;
+  updated_at?: string;
 }
 
 export interface ProductCreate {
@@ -138,6 +140,7 @@ export interface ProductUpdate {
   price?: number;
   cost?: number;
   is_active?: number;
+  remove_image?: boolean;
 }
 
 export interface Customer {
