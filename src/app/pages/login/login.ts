@@ -3,6 +3,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 import { AuthService } from '../../core/services/auth.service';
+import { APP_VERSION } from '../../version';
 
 @Component({
   selector: 'app-login',
@@ -16,6 +17,7 @@ export class Login {
   private readonly router = inject(Router);
 
   protected readonly year = new Date().getFullYear();
+  protected readonly version = APP_VERSION;
   protected readonly error = signal('');
   protected readonly loading = signal(false);
   protected readonly showPassword = signal(false);
