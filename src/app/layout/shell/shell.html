@@ -23,6 +23,7 @@
                 routerLink="/"
                 routerLinkActive="active"
                 [routerLinkActiveOptions]="{ exact: true }"
+                (click)="closeMenu()"
               >
                 Inicio
               </a>
@@ -30,20 +31,20 @@
           }
           @if (can('products.view', 'products.manage')) {
             <li class="nav-item">
-              <a class="nav-link" routerLink="/products" routerLinkActive="active">Productos</a>
+              <a class="nav-link" routerLink="/products" routerLinkActive="active" (click)="closeMenu()">Productos</a>
             </li>
           }
           @if (can('customers.view', 'customers.manage')) {
             <li class="nav-item">
-              <a class="nav-link" routerLink="/customers" routerLinkActive="active">Clientes</a>
+              <a class="nav-link" routerLink="/customers" routerLinkActive="active" (click)="closeMenu()">Clientes</a>
             </li>
           }
           @if (can('users.manage')) {
             <li class="nav-item">
-              <a class="nav-link" routerLink="/users" routerLinkActive="active">Usuarios</a>
+              <a class="nav-link" routerLink="/users" routerLinkActive="active" (click)="closeMenu()">Usuarios</a>
             </li>
             <li class="nav-item">
-              <a class="nav-link" routerLink="/roles" routerLinkActive="active">Roles</a>
+              <a class="nav-link" routerLink="/roles" routerLinkActive="active" (click)="closeMenu()">Roles</a>
             </li>
           }
           @if (
@@ -57,12 +58,12 @@
             )
           ) {
             <li class="nav-item">
-              <a class="nav-link" routerLink="/reports" routerLinkActive="active">Reportes</a>
+              <a class="nav-link" routerLink="/reports" routerLinkActive="active" (click)="closeMenu()">Reportes</a>
             </li>
           }
           @if (can('suppliers.view', 'suppliers.manage')) {
             <li class="nav-item">
-              <a class="nav-link" routerLink="/suppliers" routerLinkActive="active">Proveedores</a>
+              <a class="nav-link" routerLink="/suppliers" routerLinkActive="active" (click)="closeMenu()">Proveedores</a>
             </li>
           }
           @if (can('purchases.view', 'purchases.create')) {
@@ -72,6 +73,7 @@
                 routerLink="/purchases"
                 routerLinkActive="active"
                 [routerLinkActiveOptions]="{ exact: true }"
+                (click)="closeMenu()"
               >
                 Compras
               </a>
@@ -79,7 +81,7 @@
           }
           @if (can('purchases.create')) {
             <li class="nav-item">
-              <a class="nav-link" routerLink="/purchases/new" routerLinkActive="active">Nueva compra</a>
+              <a class="nav-link" routerLink="/purchases/new" routerLinkActive="active" (click)="closeMenu()">Nueva compra</a>
             </li>
           }
           @if (can('sales.view', 'sales.create')) {
@@ -89,6 +91,7 @@
                 routerLink="/sales"
                 routerLinkActive="active"
                 [routerLinkActiveOptions]="{ exact: true }"
+                (click)="closeMenu()"
               >
                 Ventas
               </a>
@@ -96,7 +99,7 @@
           }
           @if (can('sales.create')) {
             <li class="nav-item">
-              <a class="nav-link" routerLink="/sales/new" routerLinkActive="active">Nueva venta</a>
+              <a class="nav-link" routerLink="/sales/new" routerLinkActive="active" (click)="closeMenu()">Nueva venta</a>
             </li>
           }
         </ul>

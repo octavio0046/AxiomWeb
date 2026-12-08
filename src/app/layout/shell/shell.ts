@@ -13,7 +13,23 @@ export class Shell {
   protected readonly year = new Date().getFullYear();
 
   logout(): void {
+    this.closeMenu();
     this.auth.logout();
+  }
+
+  closeMenu(): void {
+    const toggler = document.querySelector<HTMLElement>('.navbar-toggler');
+    if (!toggler || getComputedStyle(toggler).display === 'none') return;
+
+    const menu = document.getElementById('mainNavbar');
+    if (!menu?.classList.contains('show')) return;
+
+    const Collapse = (
+      window as Window & {
+        bootstrap?: { Collapse: { getOrCreateInstance(el: Element): { hide(): void } } };
+      }
+    ).bootstrap?.Collapse;
+    Collapse?.getOrCreateInstance(menu).hide();
   }
 
   displayName(): string {
