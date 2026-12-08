@@ -66,6 +66,7 @@
                     (focus)="openProductMenu()"
                     (input)="onProductSearchInput($any($event.target).value)"
                   />
+                  <app-qr-scanner (scanned)="onQrScanned($event)" />
                   @if (selectedProduct() || productQuery()) {
                     <button
                       type="button"

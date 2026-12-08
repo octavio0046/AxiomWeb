@@ -17,6 +17,7 @@ import { CustomersService } from '../../core/services/customers.service';
 import { ProductsService } from '../../core/services/products.service';
 import { SalesService } from '../../core/services/sales.service';
 import { Customer, PaymentMethod, Product } from '../../core/models/api.models';
+import { QrScanner } from '../../core/qr-scanner/qr-scanner';
 
 interface CartLine {
   product_id: number;
@@ -27,7 +28,7 @@ interface CartLine {
 
 @Component({
   selector: 'app-sale-create',
-  imports: [ReactiveFormsModule, CurrencyPipe],
+  imports: [ReactiveFormsModule, CurrencyPipe, QrScanner],
   templateUrl: './sale-create.html',
   styleUrl: './sale-create.scss',
 })
@@ -141,6 +142,33 @@ export class SaleCreate implements OnInit, OnDestroy {
     this.productQuery.set(this.selectedProductLabel(product));
     this.showProductMenu.set(false);
     this.error.set('');
+  }
+
+  onQrScanned(code: string): void {
+    const sku = code.trim();
+    if (!sku) return;
+    this.selectedProduct.set(null);
+    this.productQuery.set(sku);
+    this.showProductMenu.set(true);
+    this.error.set('');
+    this.searchingProducts.set(true);
+    this.productsService
+      .listPaged({ q: sku, field: 'sku', page: 1, pageSize: 10, active: 1 })
+      .subscribe({
+        next: (res) => {
+          const items = res.data ?? [];
+          this.productResults.set(items);
+          this.searchingProducts.set(false);
+          const exact = items.find((product) => product.sku.toLowerCase() === sku.toLowerCase());
+          if (exact) this.selectProduct(exact);
+          else if (!items.length) this.error.set(`No hay un producto con el SKU "${sku}"`);
+        },
+        error: () => {
+          this.productResults.set([]);
+          this.searchingProducts.set(false);
+          this.error.set('No se pudo buscar el producto del QR');
+        },
+      });
   }
 
   clearSelectedProduct(): void {

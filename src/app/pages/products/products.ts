@@ -14,11 +14,12 @@ import {
   ProductSearchField,
   ProductType,
 } from '../../core/models/api.models';
+import { QrScanner } from '../../core/qr-scanner/qr-scanner';
 import { hideBootstrapModal, showBootstrapModal } from '../../core/utils/bootstrap-modal';
 
 @Component({
   selector: 'app-products',
-  imports: [ReactiveFormsModule, CurrencyPipe],
+  imports: [ReactiveFormsModule, CurrencyPipe, QrScanner],
   templateUrl: './products.html',
   styles: [
     `
@@ -379,6 +380,16 @@ export class Products implements OnInit, OnDestroy {
     this.searchText.set('');
     this.searchField.set('all');
     this.page.set(1);
+    this.load();
+  }
+
+  onQrScanned(code: string): void {
+    const sku = code.trim();
+    if (!sku) return;
+    this.searchField.set('sku');
+    this.searchText.set(sku);
+    this.page.set(1);
+    this.error.set('');
     this.load();
   }
 

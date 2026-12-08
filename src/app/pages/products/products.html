@@ -47,14 +47,15 @@
       </div>
     </div>
     <div class="col-md-3 d-flex gap-2">
-      <button type="button" class="btn btn-outline-secondary w-100" (click)="clearSearch()">
+      <app-qr-scanner (scanned)="onQrScanned($event)" />
+      <button type="button" class="btn btn-outline-secondary flex-grow-1" (click)="clearSearch()">
         Limpiar
       </button>
     </div>
   </div>
   <p class="small text-muted mb-0 mt-2">
     Tip: en Tipo puedes buscar “producto”, “refacción” o “servicio”; en Estado “activo” o
-    “inactivo”. Si usas un lector, enfoca este buscador y escanea el QR: contiene el SKU.
+    “inactivo”. Escanear abre la cámara y busca el SKU del QR.
   </p>
 </div>
 
