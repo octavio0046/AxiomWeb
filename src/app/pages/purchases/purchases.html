@@ -76,8 +76,8 @@
     </div>
   </div>
 
-  <div class="table-responsive">
-    <table class="table table-striped table-hover align-middle">
+  <div class="table-responsive ax-card-table-wrap">
+    <table class="table table-striped table-hover align-middle ax-card-table">
       <thead>
         <tr>
           <th>Número</th>
@@ -94,30 +94,34 @@
       <tbody>
         @for (purchase of purchases(); track purchase.id) {
           <tr>
-            <td>
+            <td class="ax-card-title" data-label="Número">
               <a [routerLink]="['/purchases', purchase.id]" class="link-underline-opacity-0">
                 {{ purchase.purchase_number }}
               </a>
             </td>
-            <td>{{ purchase.purchased_at | date: 'short' }}</td>
-            <td>{{ purchase.supplier_name || '—' }}</td>
-            <td>{{ purchase.user_name || '—' }}</td>
-            <td class="text-end">{{ purchase.subtotal | currency: 'GTQ':'symbol':'1.2-2':'es-GT' }}</td>
-            <td class="text-end">{{ purchase.tax | currency: 'GTQ':'symbol':'1.2-2':'es-GT' }}</td>
-            <td class="text-end fw-semibold">
+            <td class="ax-card-sub" data-label="Fecha">{{ purchase.purchased_at | date: 'short' }}</td>
+            <td data-label="Proveedor">{{ purchase.supplier_name || '—' }}</td>
+            <td data-label="Usuario">{{ purchase.user_name || '—' }}</td>
+            <td class="text-end" data-label="Subtotal">
+              {{ purchase.subtotal | currency: 'GTQ':'symbol':'1.2-2':'es-GT' }}
+            </td>
+            <td class="text-end" data-label="Impuesto">
+              {{ purchase.tax | currency: 'GTQ':'symbol':'1.2-2':'es-GT' }}
+            </td>
+            <td class="text-end fw-semibold" data-label="Total">
               {{ purchase.total | currency: 'GTQ':'symbol':'1.2-2':'es-GT' }}
             </td>
-            <td>
+            <td data-label="Estado">
               <span class="badge text-bg-secondary">{{ statusLabel(purchase.status) }}</span>
             </td>
-            <td class="text-end">
+            <td class="text-end ax-card-actions" data-label="Acciones">
               <a [routerLink]="['/purchases', purchase.id]" class="btn btn-sm btn-outline-primary">
                 Ver detalle
               </a>
             </td>
           </tr>
         } @empty {
-          <tr>
+          <tr class="ax-card-empty">
             <td colspan="9" class="text-center text-muted">
               No hay compras que coincidan con la búsqueda
             </td>

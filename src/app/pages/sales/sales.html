@@ -75,8 +75,8 @@
     </div>
   </div>
 
-  <div class="table-responsive">
-    <table class="table table-striped table-hover align-middle">
+  <div class="table-responsive ax-card-table-wrap">
+    <table class="table table-striped table-hover align-middle ax-card-table">
       <thead>
         <tr>
           <th>Folio</th>
@@ -93,17 +93,23 @@
       <tbody>
         @for (sale of sales(); track sale.id) {
           <tr>
-            <td>{{ sale.sale_number }}</td>
-            <td>{{ sale.sold_at | date: 'short' }}</td>
-            <td>{{ sale.customer_name || 'Público general' }}</td>
-            <td>{{ sale.user_name }}</td>
-            <td>
+            <td class="ax-card-title" data-label="Folio">{{ sale.sale_number }}</td>
+            <td class="ax-card-sub" data-label="Fecha">{{ sale.sold_at | date: 'short' }}</td>
+            <td data-label="Cliente">{{ sale.customer_name || 'Público general' }}</td>
+            <td data-label="Usuario">{{ sale.user_name }}</td>
+            <td data-label="Estado">
               <span class="badge text-bg-secondary">{{ statusLabel(sale.status) }}</span>
             </td>
-            <td class="text-end">{{ sale.subtotal | currency: 'GTQ':'symbol':'1.2-2':'es-GT' }}</td>
-            <td class="text-end">{{ sale.tax | currency: 'GTQ':'symbol':'1.2-2':'es-GT' }}</td>
-            <td class="text-end fw-semibold">{{ sale.total | currency: 'GTQ':'symbol':'1.2-2':'es-GT' }}</td>
-            <td class="text-end">
+            <td class="text-end" data-label="Subtotal">
+              {{ sale.subtotal | currency: 'GTQ':'symbol':'1.2-2':'es-GT' }}
+            </td>
+            <td class="text-end" data-label="Impuesto">
+              {{ sale.tax | currency: 'GTQ':'symbol':'1.2-2':'es-GT' }}
+            </td>
+            <td class="text-end fw-semibold" data-label="Total">
+              {{ sale.total | currency: 'GTQ':'symbol':'1.2-2':'es-GT' }}
+            </td>
+            <td class="text-end ax-card-actions" data-label="Acciones">
               <a
                 class="btn btn-sm btn-outline-primary"
                 [routerLink]="['/sales', sale.id, 'recibo']"
@@ -114,7 +120,7 @@
             </td>
           </tr>
         } @empty {
-          <tr>
+          <tr class="ax-card-empty">
             <td colspan="9" class="text-center text-muted">
               No hay ventas que coincidan con la búsqueda
             </td>

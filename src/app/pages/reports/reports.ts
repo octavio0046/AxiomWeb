@@ -33,6 +33,148 @@ interface PagedSlice<T> {
   selector: 'app-reports',
   imports: [ReactiveFormsModule, CurrencyPipe, DatePipe],
   templateUrl: './reports.html',
+  styles: [
+    `
+      @media (max-width: 1199.98px) {
+        .ax-inventory-wrap {
+          background: transparent;
+          border: 0;
+          box-shadow: none;
+          overflow: visible;
+        }
+
+        .ax-inventory-table thead {
+          display: none;
+        }
+
+        .ax-inventory-table,
+        .ax-inventory-table tbody {
+          display: block;
+        }
+
+        .ax-inventory-table tr {
+          display: grid;
+          grid-template-columns: 1fr;
+          gap: 0.15rem 0.75rem;
+          margin-bottom: 0.85rem;
+          padding: 0.85rem;
+          border: 1px solid var(--ax-border);
+          border-radius: var(--ax-radius);
+          background: var(--ax-card);
+          box-shadow: var(--ax-shadow-soft);
+          min-width: 0;
+        }
+
+        .ax-inventory-table td {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 0.75rem;
+          min-width: 0;
+          padding: 0.35rem 0;
+          border: 0;
+          text-align: right;
+          background: transparent !important;
+        }
+
+        .ax-inventory-table td::before {
+          content: attr(data-label);
+          flex: 0 0 auto;
+          font-size: 0.75rem;
+          font-weight: 700;
+          letter-spacing: 0.03em;
+          text-transform: uppercase;
+          color: var(--ax-muted);
+          text-align: left;
+        }
+
+        .ax-inventory-table td.ax-inv-name,
+        .ax-inventory-table td.ax-inv-sku {
+          justify-content: flex-start;
+          text-align: left;
+        }
+
+        .ax-inventory-table td.ax-inv-name::before,
+        .ax-inventory-table td.ax-inv-sku::before {
+          content: none;
+        }
+
+        .ax-inventory-table td.ax-inv-name {
+          order: -2;
+          padding: 0;
+          font-weight: 700;
+        }
+
+        .ax-inventory-table td.ax-inv-sku {
+          order: -1;
+          padding: 0 0 0.35rem;
+          color: var(--ax-muted);
+        }
+
+        .ax-inventory-empty {
+          box-shadow: none;
+        }
+
+        .ax-inventory-empty td {
+          display: block;
+          padding: 0;
+          text-align: center;
+        }
+
+        .ax-inventory-empty td::before {
+          content: none;
+        }
+
+        .pagination {
+          flex-wrap: wrap;
+          gap: 0.25rem;
+        }
+      }
+
+      @media (min-width: 768px) and (max-width: 1199.98px) {
+        .ax-inventory-table tbody {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 0.85rem;
+          align-items: stretch;
+        }
+
+        .ax-inventory-table tr {
+          grid-template-columns: 1fr 1fr;
+          margin-bottom: 0;
+          height: 100%;
+          align-content: start;
+        }
+
+        .ax-inventory-table td.ax-inv-name,
+        .ax-inventory-table td.ax-inv-sku,
+        .ax-inventory-table td.ax-inv-status {
+          grid-column: 1 / -1;
+        }
+
+        .ax-inventory-table td.ax-inv-name {
+          order: -2;
+        }
+
+        .ax-inventory-table td.ax-inv-sku {
+          order: -1;
+        }
+
+        .ax-inventory-table td:not(.ax-inv-name):not(.ax-inv-sku):not(.ax-inv-status) {
+          grid-column: auto;
+          flex-direction: column;
+          align-items: flex-start;
+          justify-content: flex-start;
+          gap: 0.1rem;
+          text-align: left !important;
+        }
+
+        .ax-inventory-empty {
+          grid-column: 1 / -1;
+        }
+      }
+    `,
+  ],
 })
 export class Reports implements OnInit {
   private readonly reportsService = inject(ReportsService);

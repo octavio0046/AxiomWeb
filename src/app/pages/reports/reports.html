@@ -140,8 +140,8 @@
           </select>
         </div>
       </div>
-      <div class="table-responsive">
-        <table class="table table-sm table-striped align-middle">
+      <div class="table-responsive ax-card-table-wrap">
+        <table class="table table-sm table-striped align-middle ax-card-table">
           <thead>
             <tr>
               <th>Fecha</th>
@@ -152,12 +152,14 @@
           <tbody>
             @for (day of salesByDayPaged().items; track day.sale_date) {
               <tr>
-                <td>{{ day.sale_date | date: 'mediumDate' }}</td>
-                <td class="text-end">{{ day.sales_count }}</td>
-                <td class="text-end">{{ day.total | currency: 'GTQ':'symbol':'1.2-2':'es-GT' }}</td>
+                <td class="ax-card-title" data-label="Fecha">{{ day.sale_date | date: 'mediumDate' }}</td>
+                <td class="text-end" data-label="Ventas">{{ day.sales_count }}</td>
+                <td class="text-end" data-label="Total">
+                  {{ day.total | currency: 'GTQ':'symbol':'1.2-2':'es-GT' }}
+                </td>
               </tr>
             } @empty {
-              <tr>
+              <tr class="ax-card-empty">
                 <td colspan="3" class="text-center text-muted">Sin resultados</td>
               </tr>
             }
@@ -219,8 +221,8 @@
           </select>
         </div>
       </div>
-      <div class="table-responsive">
-        <table class="table table-sm table-striped align-middle">
+      <div class="table-responsive ax-card-table-wrap">
+        <table class="table table-sm table-striped align-middle ax-card-table">
           <thead>
             <tr>
               <th>SKU</th>
@@ -232,15 +234,15 @@
           <tbody>
             @for (item of salesTopPaged().items; track item.id) {
               <tr>
-                <td>{{ item.sku }}</td>
-                <td>{{ item.name }}</td>
-                <td class="text-end">{{ item.quantity_sold }}</td>
-                <td class="text-end">
+                <td class="ax-card-sub" data-label="SKU">{{ item.sku }}</td>
+                <td class="ax-card-title" data-label="Producto">{{ item.name }}</td>
+                <td class="text-end" data-label="Cantidad">{{ item.quantity_sold }}</td>
+                <td class="text-end" data-label="Monto">
                   {{ item.amount_sold | currency: 'GTQ':'symbol':'1.2-2':'es-GT' }}
                 </td>
               </tr>
             } @empty {
-              <tr>
+              <tr class="ax-card-empty">
                 <td colspan="4" class="text-center text-muted">Sin resultados</td>
               </tr>
             }
@@ -346,8 +348,8 @@
     </div>
   </div>
 
-  <div class="table-responsive">
-    <table class="table table-sm table-striped table-hover align-middle">
+  <div class="table-responsive ax-inventory-wrap">
+    <table class="table table-sm table-striped table-hover align-middle ax-inventory-table">
       <thead>
         <tr>
           <th>SKU</th>
@@ -362,22 +364,24 @@
       <tbody>
         @for (item of inventoryPaged().items; track item.id) {
           <tr>
-            <td>{{ item.sku }}</td>
-            <td>{{ item.name }}</td>
-            <td>{{ item.category_name }}</td>
-            <td class="text-end">{{ item.stock }}</td>
-            <td class="text-end">{{ item.cost | currency: 'GTQ':'symbol':'1.2-2':'es-GT' }}</td>
-            <td class="text-end">
+            <td class="ax-inv-sku" data-label="SKU">{{ item.sku }}</td>
+            <td class="ax-inv-name" data-label="Producto">{{ item.name }}</td>
+            <td data-label="Categoría">{{ item.category_name }}</td>
+            <td class="text-end" data-label="Stock">{{ item.stock }}</td>
+            <td class="text-end" data-label="Costo">
+              {{ item.cost | currency: 'GTQ':'symbol':'1.2-2':'es-GT' }}
+            </td>
+            <td class="text-end" data-label="Valor">
               {{ item.inventory_value | currency: 'GTQ':'symbol':'1.2-2':'es-GT' }}
             </td>
-            <td>
+            <td class="ax-inv-status" data-label="Estado">
               <span class="badge" [class]="stockBadge(item.stock_status)">
                 {{ stockLabel(item.stock_status) }}
               </span>
             </td>
           </tr>
         } @empty {
-          <tr>
+          <tr class="ax-inventory-empty">
             <td colspan="7" class="text-center text-muted">Sin resultados</td>
           </tr>
         }
@@ -483,8 +487,8 @@
           </select>
         </div>
       </div>
-      <div class="table-responsive">
-        <table class="table table-sm table-striped align-middle">
+      <div class="table-responsive ax-card-table-wrap">
+        <table class="table table-sm table-striped align-middle ax-card-table">
           <thead>
             <tr>
               <th>Proveedor</th>
@@ -495,12 +499,14 @@
           <tbody>
             @for (row of purchasesSupplierPaged().items; track row.id) {
               <tr>
-                <td>{{ row.supplier_name }}</td>
-                <td class="text-end">{{ row.purchases_count }}</td>
-                <td class="text-end">{{ row.total | currency: 'GTQ':'symbol':'1.2-2':'es-GT' }}</td>
+                <td class="ax-card-title" data-label="Proveedor">{{ row.supplier_name }}</td>
+                <td class="text-end" data-label="Compras">{{ row.purchases_count }}</td>
+                <td class="text-end" data-label="Total">
+                  {{ row.total | currency: 'GTQ':'symbol':'1.2-2':'es-GT' }}
+                </td>
               </tr>
             } @empty {
-              <tr>
+              <tr class="ax-card-empty">
                 <td colspan="3" class="text-center text-muted">Sin resultados</td>
               </tr>
             }
@@ -574,8 +580,8 @@
           </select>
         </div>
       </div>
-      <div class="table-responsive">
-        <table class="table table-sm table-striped align-middle">
+      <div class="table-responsive ax-card-table-wrap">
+        <table class="table table-sm table-striped align-middle ax-card-table">
           <thead>
             <tr>
               <th>Número</th>
@@ -588,14 +594,16 @@
           <tbody>
             @for (row of purchasesRecentPaged().items; track row.id) {
               <tr>
-                <td>{{ row.purchase_number }}</td>
-                <td>{{ row.purchased_at | date: 'short' }}</td>
-                <td>{{ row.supplier_name }}</td>
-                <td>{{ row.user_name }}</td>
-                <td class="text-end">{{ row.total | currency: 'GTQ':'symbol':'1.2-2':'es-GT' }}</td>
+                <td class="ax-card-title" data-label="Número">{{ row.purchase_number }}</td>
+                <td class="ax-card-sub" data-label="Fecha">{{ row.purchased_at | date: 'short' }}</td>
+                <td data-label="Proveedor">{{ row.supplier_name }}</td>
+                <td data-label="Usuario">{{ row.user_name }}</td>
+                <td class="text-end ax-card-span" data-label="Total">
+                  {{ row.total | currency: 'GTQ':'symbol':'1.2-2':'es-GT' }}
+                </td>
               </tr>
             } @empty {
-              <tr>
+              <tr class="ax-card-empty">
                 <td colspan="5" class="text-center text-muted">Sin resultados</td>
               </tr>
             }
