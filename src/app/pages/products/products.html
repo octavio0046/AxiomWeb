@@ -79,8 +79,8 @@
     </div>
   </div>
 
-  <div class="table-responsive">
-    <table class="table table-striped table-hover align-middle">
+  <div class="table-responsive ax-products-wrap">
+    <table class="table table-striped table-hover align-middle ax-products-table">
       <thead>
         <tr>
           <th>Foto</th>
@@ -98,7 +98,7 @@
       <tbody>
         @for (product of products(); track product.id) {
           <tr [class.table-secondary]="product.is_active === 0">
-            <td>
+            <td class="ax-product-photo" data-label="Foto">
               @if (imageSrc(product); as src) {
                 <button
                   type="button"
@@ -122,21 +122,25 @@
                 </span>
               }
             </td>
-            <td>{{ product.sku }}</td>
-            <td>{{ product.name }}</td>
-            <td>{{ product.category_name }}</td>
-            <td>{{ typeLabel(product.product_type) }}</td>
-            <td class="text-end">{{ product.price | currency: 'GTQ':'symbol':'1.2-2':'es-GT' }}</td>
-            <td class="text-end">{{ product.cost | currency: 'GTQ':'symbol':'1.2-2':'es-GT' }}</td>
-            <td class="text-end">{{ product.stock }}</td>
-            <td>
+            <td class="ax-product-sku" data-label="SKU">{{ product.sku }}</td>
+            <td class="ax-product-name" data-label="Nombre">{{ product.name }}</td>
+            <td data-label="Categoría">{{ product.category_name }}</td>
+            <td data-label="Tipo">{{ typeLabel(product.product_type) }}</td>
+            <td class="text-end" data-label="Precio">
+              {{ product.price | currency: 'GTQ':'symbol':'1.2-2':'es-GT' }}
+            </td>
+            <td class="text-end" data-label="Costo">
+              {{ product.cost | currency: 'GTQ':'symbol':'1.2-2':'es-GT' }}
+            </td>
+            <td class="text-end" data-label="Stock">{{ product.stock }}</td>
+            <td data-label="Estado">
               @if (product.is_active !== 0) {
                 <span class="badge text-bg-success">Activo</span>
               } @else {
                 <span class="badge text-bg-secondary">Inactivo</span>
               }
             </td>
-            <td class="text-end text-nowrap">
+            <td class="text-end text-nowrap ax-product-actions" data-label="Acciones">
               <button
                 type="button"
                 class="btn btn-outline-secondary btn-sm me-1"
@@ -157,7 +161,7 @@
             </td>
           </tr>
         } @empty {
-          <tr>
+          <tr class="ax-products-empty">
             <td colspan="10" class="text-center text-muted">
               No hay productos que coincidan con la búsqueda
             </td>

@@ -53,6 +53,175 @@ import { hideBootstrapModal, showBootstrapModal } from '../../core/utils/bootstr
         top: 1rem;
         right: 1rem;
       }
+
+      @media (max-width: 1199.98px) {
+        .ax-products-wrap {
+          background: transparent;
+          border: 0;
+          box-shadow: none;
+          overflow: visible;
+        }
+
+        .ax-products-table thead {
+          display: none;
+        }
+
+        .ax-products-table,
+        .ax-products-table tbody {
+          display: block;
+        }
+
+        .ax-products-table tr {
+          display: grid;
+          grid-template-columns: auto minmax(0, 1fr);
+          gap: 0.15rem 0.75rem;
+          margin-bottom: 0.85rem;
+          padding: 0.85rem;
+          border: 1px solid var(--ax-border);
+          border-radius: var(--ax-radius);
+          background: var(--ax-card);
+          box-shadow: var(--ax-shadow-soft);
+          min-width: 0;
+        }
+
+        .ax-products-table tr.table-secondary {
+          --bs-table-bg: #eef2f5;
+          background: #eef2f5;
+        }
+
+        .ax-products-table td {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 0.75rem;
+          grid-column: 1 / -1;
+          min-width: 0;
+          padding: 0.35rem 0;
+          border: 0;
+          text-align: right;
+          background: transparent !important;
+        }
+
+        .ax-products-table td::before {
+          content: attr(data-label);
+          flex: 0 0 auto;
+          font-size: 0.75rem;
+          font-weight: 700;
+          letter-spacing: 0.03em;
+          text-transform: uppercase;
+          color: var(--ax-muted);
+          text-align: left;
+        }
+
+        .ax-products-table td.ax-product-photo {
+          grid-column: 1;
+          grid-row: 1 / span 2;
+          padding: 0;
+        }
+
+        .ax-products-table td.ax-product-photo::before,
+        .ax-products-table td.ax-product-name::before,
+        .ax-products-table td.ax-product-sku::before {
+          content: none;
+        }
+
+        .ax-products-table td.ax-product-name {
+          grid-column: 2;
+          grid-row: 1;
+          justify-content: flex-start;
+          padding: 0;
+          font-weight: 700;
+          text-align: left;
+        }
+
+        .ax-products-table td.ax-product-sku {
+          grid-column: 2;
+          grid-row: 2;
+          justify-content: flex-start;
+          padding: 0 0 0.35rem;
+          color: var(--ax-muted);
+          text-align: left;
+        }
+
+        .ax-products-table td.ax-product-actions {
+          flex-wrap: wrap;
+          justify-content: flex-end;
+          padding-top: 0.55rem;
+        }
+
+        .ax-products-empty {
+          display: block;
+          padding: 0;
+          box-shadow: none;
+        }
+
+        .ax-products-empty td {
+          display: block;
+          text-align: center;
+        }
+
+        .ax-products-empty td::before {
+          content: none;
+        }
+
+        .pagination {
+          flex-wrap: wrap;
+          gap: 0.25rem;
+        }
+      }
+
+      @media (min-width: 768px) and (max-width: 1199.98px) {
+        .ax-products-table tbody {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 0.85rem;
+          align-items: stretch;
+        }
+
+        .ax-products-table tr {
+          position: relative;
+          grid-template-columns: 1fr 1fr;
+          margin-bottom: 0;
+          height: 100%;
+          align-content: start;
+        }
+
+        .ax-products-table td.ax-product-photo {
+          position: absolute;
+          top: 0.85rem;
+          left: 0.85rem;
+          grid-column: auto;
+          grid-row: auto;
+          width: 48px;
+          padding: 0;
+        }
+
+        .ax-products-table td.ax-product-name,
+        .ax-products-table td.ax-product-sku {
+          grid-column: 1 / -1;
+          grid-row: auto;
+          padding-left: 3.6rem;
+        }
+
+        .ax-products-table td.ax-product-name {
+          order: -2;
+        }
+
+        .ax-products-table td.ax-product-sku {
+          order: -1;
+        }
+
+        .ax-products-table td:not(.ax-product-photo):not(.ax-product-name):not(.ax-product-sku):not(.ax-product-actions) {
+          grid-column: auto;
+          flex-wrap: wrap;
+          align-items: flex-start;
+        }
+
+        .ax-products-table td.ax-product-actions,
+        .ax-products-empty {
+          grid-column: 1 / -1;
+        }
+      }
     `,
   ],
 })
