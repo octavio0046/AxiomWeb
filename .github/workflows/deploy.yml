@@ -1,0 +1,41 @@
+name: Publicar sitio
+
+on:
+  push:
+    branches:
+      - master
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Bajar el código
+        uses: actions/checkout@v4
+
+      - name: Instalar Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Compilar
+        run: npm run build
+
+      - name: Entrar a AWS
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::663039951136:role/axiom-web-deploy
+          aws-region: us-east-1
+
+      - name: Subir archivos
+        run: aws s3 sync dist/AxiomWeb/browser s3://oia-axiom-web --delete
+
+      - name: Actualizar CloudFront
+        run: aws cloudfront create-invalidation --distribution-id E3EEV6Q32GO6LY --paths "/*"
